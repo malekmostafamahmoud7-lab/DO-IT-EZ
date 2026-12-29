@@ -1,1218 +1,1141 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DO IT EZ | البوابة القانونية</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cairo -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            blue: '#1D4ED8',
-                            dark: '#1E40AF',
-                            light: '#EFF6FF',
-                            yellow: '#EAB308',
-                            gold: '#FACC15',
-                            ink: '#0F172A',
-                            muted: '#475569',
-                        }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DO IT EZ | البوابة القانونية</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#1d4ed8',
+              blueDark: '#1e40af',
+              black: '#0f172a',
+              yellow: '#facc15',
+              ink: '#1e293b'
             }
+          }
         }
-    </script>
-    <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #FFFFFF; color: #0F172A; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #F8FAFC; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+      }
+    }
+  </script>
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes scaleIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-        .anim-fade { animation: fadeIn 0.3s ease-out forwards; }
-        .anim-slide-up { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .anim-scale-in { animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  <!-- Cairo Arabic Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-        #chat-panel {
-            transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            transform-origin: bottom left;
-        }
-        #chat-panel.chat-closed { opacity: 0; transform: scale(0.85) translateY(16px); pointer-events: none; }
-        #chat-panel.chat-open { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
-        .nav-btn.active {
-            background-color: #1D4ED8;
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
-            border-bottom: 3px solid #FACC15;
-        }
-        .nav-btn:not(.active) { color: #0F172A; }
-        .nav-btn:not(.active):hover { background-color: #EFF6FF; color: #1D4ED8; }
-        .hidden-item-card { opacity: 0.72; border-style: dashed !important; background-color: #F8FAFC !important; }
-    </style>
+  <!-- Firebase Compat SDK (NO type="module" to keep onclick global & safe) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+    }
+    .tab-active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body class="bg-white text-brand-ink antialiased overflow-x-hidden">
+<body class="bg-slate-50 text-brand-ink antialiased overflow-x-hidden">
 
-    <!-- Toast Notifications -->
-    <div id="toast-container" class="fixed top-5 left-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Custom Confirm Modal -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border-t-4 border-red-500 max-w-sm w-full p-6 anim-scale-in">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
-                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
-                </div>
-                <h3 id="confirm-title" class="text-lg font-extrabold text-brand-ink">تأكيد الإجراء</h3>
-            </div>
-            <p id="confirm-message" class="text-sm text-brand-muted mb-6">هل أنت متأكد من المتابعة؟</p>
-            <div class="flex items-center justify-end gap-2">
-                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
-                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">تأكيد</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ======================== 1. LOGIN SCREEN ======================== -->
-    <div id="login-screen" class="min-h-screen w-full flex items-center justify-center bg-white relative overflow-hidden p-4">
-        <div class="absolute top-0 right-0 w-72 h-72 bg-brand-blue/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-        <div class="absolute bottom-0 left-0 w-96 h-96 bg-brand-gold/15 rounded-full translate-y-1/3 -translate-x-1/3"></div>
-
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 border-t-4 border-t-brand-gold p-6 sm:p-8 relative z-10 anim-slide-up">
-            <!-- Brand Header with logo.png + Fallback -->
-            <div class="text-center mb-7">
-                <div class="w-20 h-20 mx-auto mb-3 flex items-center justify-center">
-                    <img src="logo.png" alt="DO IT EZ" class="h-16 w-16 object-contain rounded-xl shadow-md" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="hidden w-16 h-16 bg-brand-blue text-brand-gold rounded-2xl items-center justify-center shadow-lg shadow-brand-blue/25">
-                        <i class="fa-solid fa-scale-balanced text-3xl"></i>
-                    </div>
-                </div>
-                <h1 class="text-3xl font-black tracking-tight text-brand-ink">DO IT <span class="text-brand-yellow">EZ</span></h1>
-                <p class="text-brand-muted text-sm mt-1 font-medium">بوابة المحامي والعميل لإدارة القضايا والحسابات</p>
-                <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-600">
-                    <span id="login-conn-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span id="login-conn-text">جاري الاتصال بقاعدة البيانات...</span>
-                </div>
-            </div>
-
-            <form id="login-form" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-bold text-brand-ink mb-2">نوع الحساب:</label>
-                    <div class="grid grid-cols-2 gap-3">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="login-role" value="lawyer" checked class="peer sr-only">
-                            <div class="p-3 rounded-xl border-2 border-slate-200 text-center transition-all peer-checked:border-brand-blue peer-checked:bg-brand-light hover:border-slate-300">
-                                <i class="fa-solid fa-user-tie text-xl mb-1 block text-brand-blue"></i>
-                                <span class="text-sm font-bold text-brand-ink block">محامي (رئيسي)</span>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="login-role" value="client" class="peer sr-only">
-                            <div class="p-3 rounded-xl border-2 border-slate-200 text-center transition-all peer-checked:border-brand-gold peer-checked:bg-amber-50 hover:border-slate-300">
-                                <i class="fa-solid fa-user text-xl mb-1 block text-brand-yellow"></i>
-                                <span class="text-sm font-bold text-brand-ink block">عميل (موكل)</span>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="login-name" class="block text-sm font-bold text-brand-ink mb-1.5">الاسم:</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-signature absolute right-3.5 top-3.5 text-slate-400"></i>
-                        <input id="login-name" type="text" required placeholder="اكتب اسمك الكامل..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15 outline-none transition bg-slate-50 focus:bg-white">
-                    </div>
-                </div>
-
-                <div>
-                    <label for="login-code" class="block text-sm font-bold text-brand-ink mb-1.5">كود الدخول:</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-key absolute right-3.5 top-3.5 text-brand-yellow"></i>
-                        <input id="login-code" type="password" required placeholder="أدخل كود الدخول..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15 outline-none transition bg-slate-50 focus:bg-white">
-                    </div>
-                </div>
-
-                <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span id="login-error-text"></span>
-                </div>
-
-                <button type="submit" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-extrabold shadow-lg shadow-brand-blue/25 transition flex items-center justify-center gap-2">
-                    <span>تسجيل الدخول</span>
-                    <i class="fa-solid fa-arrow-left text-brand-gold"></i>
-                </button>
-            </form>
-
-            <div class="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400">
-                تم إنشاء الموقع بواسطة ستوديو <span class="font-extrabold text-brand-blue">UNITE CODE STUDIO</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ======================== 2. MAIN APP SHELL ======================== -->
-    <div id="app-shell" class="hidden min-h-screen flex flex-col bg-white">
-        <!-- TOP NAVIGATION BAR -->
-        <header class="bg-white border-b-2 border-brand-gold/80 shadow-sm sticky top-0 z-40">
-            <div class="max-w-[1600px] mx-auto px-3 sm:px-6">
-                <div class="flex items-center justify-between h-16 gap-3">
-                    <!-- Brand + Sidebar Toggle -->
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <button id="toggle-sidebar-btn" class="hidden lg:hidden p-2 rounded-xl bg-brand-light text-brand-blue hover:bg-blue-100 transition" title="قائمة العملاء">
-                            <i class="fa-solid fa-users text-lg"></i>
-                        </button>
-                        <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.switchTab('home')">
-                            <img src="logo.png" alt="DO IT EZ" class="h-10 w-10 object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <div class="hidden w-10 h-10 rounded-xl bg-brand-blue text-brand-gold items-center justify-center shadow-md">
-                                <i class="fa-solid fa-scale-balanced text-lg"></i>
-                            </div>
-                            <div class="leading-tight">
-                                <div class="font-black text-lg text-brand-ink tracking-tight">DO IT <span class="text-brand-yellow">EZ</span></div>
-                                <div id="role-badge" class="text-[10px] font-bold text-brand-blue">محامي (رئيسي)</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Desktop Nav -->
-                    <nav class="hidden xl:flex items-center gap-1 py-1" id="desktop-nav">
-                        <button data-tab="home" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-house text-xs"></i> الرئيسية</button>
-                        <button data-tab="accounts" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-wallet text-xs"></i> الحسابات</button>
-                        <button data-tab="cases" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-briefcase text-xs"></i> القضايا</button>
-                        <button data-tab="sessions" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-gavel text-xs"></i> الجلسات</button>
-                        <button data-tab="tasks" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-list-check text-xs"></i> المهمات</button>
-                        <button data-tab="suggestions" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-lightbulb text-xs"></i> اقتراحات</button>
-                        <button data-tab="about" class="nav-btn px-3 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-circle-info text-xs"></i> من نحن</button>
-                    </nav>
-
-                    <!-- Status & User Controls -->
-                    <div class="flex items-center gap-2 shrink-0">
-                        <div id="online-status" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">
-                            <span id="online-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                            <span id="online-status-text">جاري الاتصال...</span>
-                        </div>
-                        <div class="hidden sm:block text-left ml-1">
-                            <div id="header-user-name" class="text-xs font-extrabold text-brand-ink"></div>
-                            <div id="header-active-client" class="text-[10px] font-bold text-brand-yellow"></div>
-                        </div>
-                        <button id="logout-btn" class="px-3 py-2 rounded-xl bg-brand-ink hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-right-from-bracket text-brand-gold"></i>
-                            <span class="hidden sm:inline">خروج</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Mobile Nav -->
-                <nav class="xl:hidden flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1" id="mobile-nav">
-                    <button data-tab="home" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">الرئيسية</button>
-                    <button data-tab="accounts" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">الحسابات</button>
-                    <button data-tab="cases" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">القضايا</button>
-                    <button data-tab="sessions" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">الجلسات</button>
-                    <button data-tab="tasks" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">المهمات</button>
-                    <button data-tab="suggestions" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">اقتراحات</button>
-                    <button data-tab="about" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0">من نحن</button>
-                </nav>
-            </div>
-        </header>
-
-        <!-- LAYOUT: SIDEBAR (LAWYER) + MAIN CONTENT -->
-        <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
-            <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
-
-            <aside id="lawyer-sidebar" class="hidden fixed lg:static inset-y-0 right-0 z-50 w-72 bg-slate-50 border-l border-slate-200 flex-col shrink-0 transition-transform duration-300 translate-x-full lg:translate-x-0">
-                <div class="p-4 border-b border-slate-200 bg-white flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-users text-brand-blue"></i>
-                        <h2 class="font-extrabold text-brand-ink text-sm">العملاء (الموكلين)</h2>
-                    </div>
-                    <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                <div class="p-3">
-                    <button onclick="window.openClientModal()" class="w-full py-2.5 px-3 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-user-plus text-brand-gold"></i>
-                        <span>إضافة عميل جديد</span>
-                    </button>
-                </div>
-                <div id="clients-list" class="flex-1 overflow-y-auto px-3 pb-4 space-y-2"></div>
-            </aside>
-
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 bg-white">
-                <div id="tab-content" class="max-w-6xl mx-auto anim-fade"></div>
-            </main>
-        </div>
-    </div>
-
-    <!-- ======================== 3. FLOATING CHAT ======================== -->
-    <div id="floating-chat-wrapper" class="hidden fixed bottom-5 left-5 z-50">
-        <div id="chat-panel" class="chat-closed mb-3 w-[calc(100vw-2.5rem)] sm:w-96 h-[460px] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-            <div class="bg-brand-blue text-white px-4 py-3.5 flex items-center justify-between border-b-2 border-brand-gold">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-brand-gold">
-                        <i class="fa-solid fa-comments"></i>
-                    </div>
-                    <div class="leading-tight">
-                        <div id="chat-header-title" class="font-extrabold text-sm">الشات المباشر</div>
-                        <div id="chat-header-subtitle" class="text-[10px] text-blue-100">مربوط لحظياً</div>
-                    </div>
-                </div>
-                <button id="close-chat-btn" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
-            <form id="chat-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-                <input id="chat-input" type="text" placeholder="اكتب رسالتك هنا..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-slate-200 focus:border-brand-blue outline-none text-sm transition">
-                <button type="submit" class="w-10 h-10 rounded-xl bg-brand-blue hover:bg-brand-dark text-brand-gold flex items-center justify-center shrink-0 transition shadow">
-                    <i class="fa-solid fa-paper-plane"></i>
-                </button>
-            </form>
-        </div>
-        <button id="toggle-chat-btn" class="w-14 h-14 rounded-full bg-brand-blue hover:bg-brand-dark text-brand-gold shadow-xl shadow-brand-blue/35 border-2 border-brand-gold flex items-center justify-center transition hover:scale-105 relative">
-            <i class="fa-solid fa-comment-dots text-2xl"></i>
+  <!-- ===================== MODAL ROOT ===================== -->
+  <div id="modal-root" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] hidden items-center justify-center p-4">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-brand-black text-white rounded-t-2xl">
+        <h3 id="modal-title" class="text-lg font-bold">إضافة</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-brand-yellow transition text-xl px-2">
+          <i class="fa-solid fa-xmark"></i>
         </button>
+      </div>
+      <div id="modal-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 1. LOGIN SCREEN ===================== -->
+  <div id="login-screen" class="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-brand-black via-slate-900 to-blue-950 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 border-t-4 border-brand-yellow">
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="w-20 h-20 rounded-2xl bg-brand-black flex items-center justify-center shadow-lg mb-4 overflow-hidden border-2 border-brand-yellow">
+          <img src="logo.png" alt="DO IT EZ" class="w-full h-full object-contain p-1" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="hidden w-full h-full items-center justify-center text-brand-yellow text-3xl">
+            <i class="fa-solid fa-scale-balanced"></i>
+          </div>
+        </div>
+        <h1 class="text-3xl font-extrabold text-brand-black tracking-tight">DO IT <span class="text-brand-blue">EZ</span></h1>
+        <p class="text-sm text-slate-500 font-semibold mt-1">البوابة القانونية — UNITE CODE STUDIO</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-xl mb-6">
+        <button id="login-tab-lawyer" onclick="switchLoginMode('lawyer')" class="py-2.5 rounded-lg font-bold text-sm transition bg-brand-blue text-white shadow">
+          <i class="fa-solid fa-user-tie ml-1"></i> المحامي (الإدارة)
+        </button>
+        <button id="login-tab-client" onclick="switchLoginMode('client')" class="py-2.5 rounded-lg font-bold text-sm transition text-slate-600 hover:bg-white">
+          <i class="fa-solid fa-user ml-1"></i> دخول الموكل
+        </button>
+      </div>
+
+      <!-- Lawyer Form -->
+      <form id="lawyer-login-form" onsubmit="handleLawyerLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">رمز الدخول (PIN)</label>
+          <input id="lawyer-pin-input" type="password" inputmode="numeric" placeholder="أدخل كود المحامي" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-blue text-center text-lg tracking-widest font-bold" />
+        </div>
+        <button type="submit" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> دخول لوحة الإدارة
+        </button>
+      </form>
+
+      <!-- Client Form -->
+      <form id="client-login-form" onsubmit="handleClientLogin(event)" class="space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">كود الموكل الخاص بك</label>
+          <input id="client-code-input" type="text" placeholder="مثال: 1122" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-blue text-center text-lg font-bold" />
+        </div>
+        <button type="submit" class="w-full bg-brand-black hover:bg-slate-800 text-brand-yellow font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-key"></i> عرض ملف القضايا الخاص بي
+        </button>
+      </form>
+
+      <p id="login-error" class="text-red-600 text-sm font-bold text-center mt-4 hidden"></p>
+      <p class="text-[11px] text-slate-400 text-center mt-6 font-semibold">جميع الحقوق محفوظة © UNITE CODE STUDIO</p>
+    </div>
+  </div>
+
+  <!-- ===================== 2. MAIN APP SHELL ===================== -->
+  <div id="app-shell" class="min-h-screen flex-col bg-slate-50 hidden">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-white border-b-2 border-brand-yellow shadow-sm">
+      <div class="max-w-[1600px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- Right: Brand + Mobile Sidebar Toggle -->
+        <div class="flex items-center gap-3">
+          <button id="mobile-sidebar-btn" onclick="toggleSidebar()" class="lg:hidden w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center hover:bg-blue-100">
+            <i class="fa-solid fa-users text-lg"></i>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-brand-black flex items-center justify-center overflow-hidden border border-brand-yellow shrink-0">
+              <img src="logo.png" alt="Logo" class="w-full h-full object-contain p-0.5" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="hidden w-full h-full items-center justify-center text-brand-yellow text-lg">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </div>
+            </div>
+            <div class="leading-tight">
+              <div class="font-extrabold text-brand-black text-base">DO IT <span class="text-brand-blue">EZ</span></div>
+              <div id="role-badge" class="text-[11px] font-bold text-brand-blue">محامي (رئيسي)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Nav Tabs (Desktop) -->
+        <nav id="desktop-nav" class="hidden md:flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-house"></i> الرئيسية</button>
+          <button data-tab="cases" onclick="switchTab('cases')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-briefcase"></i> القضايا</button>
+          <button data-tab="sessions" onclick="switchTab('sessions')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-gavel"></i> الجلسات</button>
+          <button data-tab="finances" onclick="switchTab('finances')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> الحسابات</button>
+          <button data-tab="tasks" onclick="switchTab('tasks')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-list-check"></i> المهمات</button>
+          <button data-tab="suggestions" onclick="switchTab('suggestions')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-lightbulb"></i> اقتراحات</button>
+          <button data-tab="about" onclick="switchTab('about')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> من نحن</button>
+        </nav>
+
+        <!-- Left: Status + Active Client + Logout -->
+        <div class="flex items-center gap-2.5">
+          <div id="conn-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> متصل لحظياً
+          </div>
+          <div class="text-left leading-tight hidden sm:block">
+            <div id="user-name-display" class="text-xs font-extrabold text-brand-black">مالك</div>
+            <div id="active-client-badge" class="text-[11px] font-bold text-amber-600">العميل: —</div>
+          </div>
+          <button onclick="logout()" class="bg-brand-black hover:bg-slate-800 text-brand-yellow px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-right-from-bracket"></i> خروج
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Tabs -->
+      <div class="md:hidden border-t border-slate-100 px-2 py-2 flex items-center gap-1 overflow-x-auto hide-scrollbar">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-house"></i> الرئيسية</button>
+        <button data-tab="cases" onclick="switchTab('cases')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-briefcase"></i> القضايا</button>
+        <button data-tab="sessions" onclick="switchTab('sessions')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-gavel"></i> الجلسات</button>
+        <button data-tab="finances" onclick="switchTab('finances')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-wallet"></i> الحسابات</button>
+        <button data-tab="tasks" onclick="switchTab('tasks')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-list-check"></i> المهمات</button>
+        <button data-tab="suggestions" onclick="switchTab('suggestions')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-lightbulb"></i> اقتراحات</button>
+        <button data-tab="about" onclick="switchTab('about')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-circle-info"></i> من نحن</button>
+      </div>
+    </header>
+
+    <!-- CONTENT + SIDEBAR LAYOUT -->
+    <div class="flex flex-1 max-w-[1600px] w-full mx-auto relative">
+
+      <!-- SIDEBAR (Clients List - Lawyer Only) -->
+      <aside id="clients-sidebar" class="fixed lg:static inset-y-0 right-0 z-30 w-72 bg-white border-l border-slate-200 p-4 flex flex-col gap-3 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none pt-20 lg:pt-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-brand-black flex items-center gap-2">
+            <i class="fa-solid fa-users text-brand-blue"></i> العملاء (الموكلين)
+          </h2>
+          <button onclick="toggleSidebar()" class="lg:hidden text-slate-500 hover:text-black">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <button onclick="openAddClientModal()" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-2.5 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-user-plus"></i> إضافة عميل جديد
+        </button>
+
+        <div id="clients-list" class="flex-1 overflow-y-auto space-y-2 mt-1"></div>
+      </aside>
+
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden"></div>
+
+      <!-- MAIN WORKSPACE -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== 3. FLOATING CHAT (FIXED POINTER EVENTS) ===================== -->
+  <div id="floating-chat-wrapper" class="fixed bottom-5 left-5 z-50 pointer-events-none flex flex-col items-start gap-3">
+    <!-- Chat Window (pointer-events-auto so it's clickable) -->
+    <div id="chat-box" class="hidden pointer-events-auto w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex-col">
+      <div class="bg-brand-black text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-yellow"></span>
+          <span class="font-bold text-sm" id="chat-header-title">المحادثة المباشرة</span>
+        </div>
+        <button onclick="toggleChat()" class="text-slate-300 hover:text-brand-yellow">
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+      </div>
+      <div id="chat-messages" class="h-72 overflow-y-auto p-3 space-y-2 bg-slate-50"></div>
+      <form onsubmit="sendChatMessage(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input id="chat-input" type="text" placeholder="اكتب رسالتك..." required
+          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue" />
+        <button type="submit" class="bg-brand-blue hover:bg-brand-blueDark text-white px-3.5 py-2 rounded-xl text-sm font-bold transition">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
     </div>
 
-    <!-- ======================== 4. MODAL ROOT ======================== -->
-    <div id="modal-root" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
-        <div id="modal-box" class="bg-white rounded-3xl shadow-2xl border-t-4 border-brand-gold w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 anim-scale-in"></div>
-    </div>
+    <!-- Floating Toggle Button (pointer-events-auto so it's clickable) -->
+    <button onclick="toggleChat()" class="pointer-events-auto w-14 h-14 rounded-full bg-brand-blue hover:bg-brand-blueDark text-brand-yellow shadow-2xl border-2 border-brand-yellow flex items-center justify-center text-2xl transition transform hover:scale-105">
+      <i class="fa-solid fa-comment-dots"></i>
+    </button>
+  </div>
 
-    <script type="module">
-        // ===================== FIREBASE REALTIME DATABASE =====================
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <!-- ===================== JAVASCRIPT (GLOBAL SCOPE) ===================== -->
+  <script>
+    // 1. Constants & Firebase Compat Initialization
+    const ADMIN_PIN = '283102';
+    const STORAGE_KEY = 'do_it_ez_portal_v1';
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDsHcIJN0VOqSCcgNQ8zSAZHIAwWSKtayU",
-            authDomain: "do-it-ez.firebaseapp.com",
-            databaseURL: "https://do-it-ez-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "do-it-ez",
-            storageBucket: "do-it-ez.firebasestorage.app",
-            messagingSenderId: "529614841227",
-            appId: "1:529614841227:web:7fc7a0abfb604fe933fb8e",
-            measurementId: "G-FV1WRSY07M"
-        };
+    const firebaseConfig = {
+      databaseURL: 'https://do-it-ez-default-rtdb.europe-west1.firebasedatabase.app'
+    };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+    let db = null;
+    let isFirebaseConnected = false;
 
-        // ===================== APP STATE =====================
-        const LAWYER_FIXED_CODE = '283102';
-        const SESSION_KEY = 'do_it_ez_session_v3';
-
-        let currentUser = null; // { role: 'lawyer'|'client', name, clientId? }
-        let activeClientId = null;
-        let currentTab = 'home';
-
-        let dbData = {
-            clients: {},   // { id: { name, phone, code, createdAt } }
-            accounts: {},  // { id: { clientId, type, description, amount, date, isVisibleToClient } }
-            cases: {},     // { id: { clientId, number, title, court, status, notes, isVisibleToClient } }
-            sessions: {},  // { id: { clientId, caseTitle, date, court, decision, isVisibleToClient } }
-            tasks: {},     // { id: { clientId, title, details, status, lawyerNote, createdAt } }
-            chats: {}      // { clientId: { msgId: { senderRole, senderName, text, time } } }
-        };
-
-        // Helpers
-        const esc = (str) => String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-        const objToArr = (obj) => obj ? Object.entries(obj).map(([id, val]) => ({ id, ...val })) : [];
-        const fmtNum = (n) => Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
-
-        function showToast(msg, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const colors = type === 'error' ? 'bg-red-600 text-white' : (type === 'info' ? 'bg-brand-blue text-white' : 'bg-emerald-600 text-white');
-            const el = document.createElement('div');
-            el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold anim-slide-up flex items-center gap-2 pointer-events-auto`;
-            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : 'fa-circle-check'}"></i><span>${esc(msg)}</span>`;
-            container.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    try {
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
         }
-
-        function confirmAction(title, message, onConfirm) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            const cancelBtn = document.getElementById('confirm-cancel-btn');
-            const okBtn = document.getElementById('confirm-ok-btn');
-            const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
-            cancelBtn.onclick = cleanup;
-            okBtn.onclick = () => { cleanup(); onConfirm(); };
-        }
-
-        function openModal(html) {
-            const root = document.getElementById('modal-root');
-            document.getElementById('modal-box').innerHTML = html;
-            root.classList.remove('hidden'); root.classList.add('flex');
-        }
-        window.closeModal = function() {
-            const root = document.getElementById('modal-root');
-            root.classList.add('hidden'); root.classList.remove('flex');
-        };
-        document.getElementById('modal-root').addEventListener('click', (e) => {
-            if (e.target.id === 'modal-root') window.closeModal();
+        db = firebase.database();
+        db.ref('.info/connected').on('value', (snap) => {
+          isFirebaseConnected = snap.val() === true;
+          updateConnectionBadge();
         });
+      }
+    } catch (e) {
+      console.warn('Firebase fallback to localStorage:', e);
+    }
 
-        // ===================== FIREBASE REALTIME LISTENERS =====================
-        function setConnectionUI(connected) {
-            const dot = document.getElementById('online-dot');
-            const text = document.getElementById('online-status-text');
-            const wrap = document.getElementById('online-status');
-            const lDot = document.getElementById('login-conn-dot');
-            const lText = document.getElementById('login-conn-text');
-            if (connected) {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                if (text) text.textContent = 'متصل لحظياً';
-                if (wrap) wrap.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold';
-                if (lDot) lDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                if (lText) lText.textContent = 'متصل بقاعدة البيانات';
-            } else {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
-                if (text) text.textContent = 'غير متصل';
-                if (wrap) wrap.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold';
-                if (lDot) lDot.className = 'w-2 h-2 rounded-full bg-red-500';
-                if (lText) lText.textContent = 'جاري إعادة الاتصال...';
-            }
+    // 2. Application State
+    let state = {
+      role: null,            // 'lawyer' | 'client'
+      activeClientId: null,
+      activeTab: 'cases',
+      data: {
+        clients: {},         // { id: { id, name, code, cases: {}, sessions: {}, finances: {}, tasks: {}, chat: {} } }
+        suggestions: {}
+      }
+    };
+
+    function generateId(prefix) {
+      return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateConnectionBadge() {
+      const el = document.getElementById('conn-badge');
+      if (!el) return;
+      if (isFirebaseConnected) {
+        el.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> متصل لحظياً';
+      } else {
+        el.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> حفظ محلي';
+      }
+    }
+
+    // 3. Data Persistence (Firebase + localStorage fallback)
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.data = parsed;
+          }
         }
+      } catch (e) {}
 
-        onValue(ref(db, '.info/connected'), (snap) => setConnectionUI(snap.val() === true));
+      // Ensure structure
+      if (!state.data.clients) state.data.clients = {};
+      if (!state.data.suggestions) state.data.suggestions = {};
 
-        onValue(ref(db, 'do_it_ez'), (snap) => {
-            const val = snap.val() || {};
-            dbData = {
-                clients: val.clients || {},
-                accounts: val.accounts || {},
-                cases: val.cases || {},
-                sessions: val.sessions || {},
-                tasks: val.tasks || {},
-                chats: val.chats || {}
-            };
-            if (currentUser) {
-                if (currentUser.role === 'lawyer' && !activeClientId) {
-                    const first = objToArr(dbData.clients)[0];
-                    if (first) activeClientId = first.id;
-                }
-                if (currentUser.role === 'lawyer' && activeClientId && !dbData.clients[activeClientId]) {
-                    const first = objToArr(dbData.clients)[0];
-                    activeClientId = first ? first.id : null;
-                }
-                renderSidebar();
-                renderHeaderInfo();
-                renderTab();
-                renderChatMessages();
-            }
-        });
-
-        // ===================== AUTHENTICATION =====================
-        function loadSession() {
-            try {
-                const raw = localStorage.getItem(SESSION_KEY);
-                if (raw) {
-                    currentUser = JSON.parse(raw);
-                    if (currentUser.role === 'client') activeClientId = currentUser.clientId;
-                    enterApp();
-                }
-            } catch (e) { localStorage.removeItem(SESSION_KEY); }
-        }
-
-        function saveSession(user) {
-            currentUser = user;
-            localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-        }
-
-        document.getElementById('login-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const role = document.querySelector('input[name="login-role"]:checked').value;
-            const name = document.getElementById('login-name').value.trim();
-            const code = document.getElementById('login-code').value.trim();
-            const errBox = document.getElementById('login-error');
-            const errText = document.getElementById('login-error-text');
-            errBox.classList.add('hidden');
-
-            if (role === 'lawyer') {
-                if (code !== LAWYER_FIXED_CODE) {
-                    errText.textContent = 'كود المحامي غير صحيح!';
-                    errBox.classList.remove('hidden');
-                    return;
-                }
-                saveSession({ role: 'lawyer', name });
-                const first = objToArr(dbData.clients)[0];
-                activeClientId = first ? first.id : null;
-                enterApp();
-            } else {
-                const clients = objToArr(dbData.clients);
-                const match = clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase() && String(c.code || '').trim() === code);
-                if (!match) {
-                    errText.textContent = 'لم يتم العثور على عميل مطابق لهذا الاسم والكود. تأكد من المحامي.';
-                    errBox.classList.remove('hidden');
-                    return;
-                }
-                saveSession({ role: 'client', name: match.name, clientId: match.id });
-                activeClientId = match.id;
-                enterApp();
-            }
-        });
-
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            localStorage.removeItem(SESSION_KEY);
-            currentUser = null;
-            activeClientId = null;
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('floating-chat-wrapper').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('login-form').reset();
-        });
-
-        function enterApp() {
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-            document.getElementById('floating-chat-wrapper').classList.remove('hidden');
-
-            const isLawyer = currentUser.role === 'lawyer';
-            document.getElementById('role-badge').textContent = isLawyer ? 'محامي (رئيسي)' : 'حساب عميل';
-            document.getElementById('lawyer-sidebar').classList.toggle('hidden', !isLawyer);
-            document.getElementById('lawyer-sidebar').classList.toggle('flex', isLawyer);
-            document.getElementById('toggle-sidebar-btn').classList.toggle('hidden', !isLawyer);
-
-            renderHeaderInfo();
-            renderSidebar();
-            window.switchTab('home');
-            renderChatMessages();
-        }
-
-        function renderHeaderInfo() {
-            if (!currentUser) return;
-            document.getElementById('header-user-name').textContent = currentUser.name;
-            const c = activeClientId ? dbData.clients[activeClientId] : null;
-            document.getElementById('header-active-client').textContent = currentUser.role === 'lawyer'
-                ? (c ? `العميل: ${c.name}` : 'لم يتم اختيار عميل')
-                : 'بوابة الموكل';
-        }
-
-        // Mobile Sidebar Controls
-        document.getElementById('toggle-sidebar-btn').onclick = () => {
-            document.getElementById('lawyer-sidebar').classList.remove('translate-x-full');
-            document.getElementById('sidebar-overlay').classList.remove('hidden');
+      // Seed default demo client if empty
+      if (Object.keys(state.data.clients).length === 0) {
+        const id = 'client_1122';
+        state.data.clients[id] = {
+          id,
+          name: 'متاع',
+          code: '1122',
+          cases: {},
+          sessions: {},
+          finances: {},
+          tasks: {},
+          chat: {}
         };
-        const closeSidebar = () => {
-            document.getElementById('lawyer-sidebar').classList.add('translate-x-full');
-            document.getElementById('sidebar-overlay').classList.add('hidden');
-        };
-        document.getElementById('close-sidebar-btn').onclick = closeSidebar;
-        document.getElementById('sidebar-overlay').onclick = closeSidebar;
+        saveLocalData();
+      }
+    }
 
-        // ===================== LAWYER SIDEBAR: CLIENTS =====================
-        function renderSidebar() {
-            if (currentUser?.role !== 'lawyer') return;
-            const list = document.getElementById('clients-list');
-            const clients = objToArr(dbData.clients).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {}
+    }
 
-            if (!clients.length) {
-                list.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs">
-                    <i class="fa-solid fa-users text-3xl mb-2 opacity-40 block"></i>
-                    لا يوجد عملاء بعد<br>اضغط على "إضافة عميل جديد" للبدء
-                </div>`;
-                return;
-            }
+    function syncFromFirebase() {
+      if (!db) return;
+      db.ref('do_it_ez_data').on('value', (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          state.data = val;
+          if (!state.data.clients) state.data.clients = {};
+          if (!state.data.suggestions) state.data.suggestions = {};
+          saveLocalData();
+        }
+        if (state.role) {
+          ensureActiveClient();
+          renderClientsSidebar();
+          renderCurrentTab();
+          renderChatMessages();
+        }
+      });
+    }
 
-            list.innerHTML = clients.map(c => {
-                const active = c.id === activeClientId;
-                return `
-                <div onclick="window.selectClient('${c.id}')" class="p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2 ${active ? 'bg-brand-blue text-white border-brand-blue shadow-md' : 'bg-white text-brand-ink border-slate-200 hover:border-brand-blue/40'}">
-                    <div class="min-w-0">
-                        <div class="font-extrabold text-sm truncate">${esc(c.name)}</div>
-                        <div class="text-[11px] ${active ? 'text-blue-100' : 'text-slate-400'}">كود الدخول: <span class="font-bold">${esc(c.code)}</span>${c.phone ? ` • ${esc(c.phone)}` : ''}</div>
-                    </div>
-                    <button onclick="event.stopPropagation(); window.deleteClient('${c.id}', '${esc(c.name)}')" class="p-1.5 rounded-lg ${active ? 'hover:bg-white/15 text-blue-100' : 'hover:bg-red-50 text-red-500'} transition" title="حذف العميل">
-                        <i class="fa-solid fa-trash text-xs"></i>
+    function pushDataToCloud() {
+      saveLocalData();
+      if (db && isFirebaseConnected) {
+        db.ref('do_it_ez_data').set(state.data).catch(() => {});
+      }
+    }
+
+    function ensureActiveClient() {
+      const clientIds = Object.keys(state.data.clients);
+      if (state.role === 'lawyer') {
+        if (!state.activeClientId || !state.data.clients[state.activeClientId]) {
+          state.activeClientId = clientIds[0] || null;
+        }
+      }
+    }
+
+    // 4. Authentication
+    function switchLoginMode(mode) {
+      const lawyerBtn = document.getElementById('login-tab-lawyer');
+      const clientBtn = document.getElementById('login-tab-client');
+      const lawyerForm = document.getElementById('lawyer-login-form');
+      const clientForm = document.getElementById('client-login-form');
+      const err = document.getElementById('login-error');
+      err.classList.add('hidden');
+
+      if (mode === 'lawyer') {
+        lawyerBtn.className = 'py-2.5 rounded-lg font-bold text-sm transition bg-brand-blue text-white shadow';
+        clientBtn.className = 'py-2.5 rounded-lg font-bold text-sm transition text-slate-600 hover:bg-white';
+        lawyerForm.classList.remove('hidden');
+        clientForm.classList.add('hidden');
+      } else {
+        clientBtn.className = 'py-2.5 rounded-lg font-bold text-sm transition bg-brand-black text-brand-yellow shadow';
+        lawyerBtn.className = 'py-2.5 rounded-lg font-bold text-sm transition text-slate-600 hover:bg-white';
+        clientForm.classList.remove('hidden');
+        lawyerForm.classList.add('hidden');
+      }
+    }
+
+    function handleLawyerLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('lawyer-pin-input').value.trim();
+      const err = document.getElementById('login-error');
+      if (pin !== ADMIN_PIN) {
+        err.textContent = 'رمز الدخول غير صحيح!';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.role = 'lawyer';
+      enterApp();
+    }
+
+    function handleClientLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('client-code-input').value.trim();
+      const err = document.getElementById('login-error');
+      const matched = Object.values(state.data.clients).find((c) => String(c.code) === code);
+      if (!matched) {
+        err.textContent = 'كود الموكل غير مسجل. تواصل مع المحامي.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.role = 'client';
+      state.activeClientId = matched.id;
+      enterApp();
+    }
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+
+      const sidebar = document.getElementById('clients-sidebar');
+      const mobileBtn = document.getElementById('mobile-sidebar-btn');
+      const roleBadge = document.getElementById('role-badge');
+      const userName = document.getElementById('user-name-display');
+
+      if (state.role === 'lawyer') {
+        sidebar.classList.remove('hidden');
+        mobileBtn.classList.remove('hidden');
+        roleBadge.textContent = 'محامي (رئيسي)';
+        userName.textContent = 'مالك';
+      } else {
+        sidebar.classList.add('hidden');
+        mobileBtn.classList.add('hidden');
+        roleBadge.textContent = 'موكل (عميل)';
+        const cl = state.data.clients[state.activeClientId];
+        userName.textContent = cl ? cl.name : 'موكل';
+      }
+
+      ensureActiveClient();
+      renderClientsSidebar();
+      switchTab('cases');
+      renderChatMessages();
+    }
+
+    function logout() {
+      state.role = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('lawyer-pin-input').value = '';
+      document.getElementById('client-code-input').value = '';
+      document.getElementById('chat-box').classList.add('hidden');
+      document.getElementById('chat-box').classList.remove('flex');
+    }
+
+    // 5. Modal System
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    // 6. Sidebar & Clients
+    function toggleSidebar() {
+      const sidebar = document.getElementById('clients-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function selectClient(clientId) {
+      state.activeClientId = clientId;
+      renderClientsSidebar();
+      renderCurrentTab();
+      renderChatMessages();
+      if (window.innerWidth < 1024) {
+        const sidebar = document.getElementById('clients-sidebar');
+        if (!sidebar.classList.contains('translate-x-full')) {
+          toggleSidebar();
+        }
+      }
+    }
+
+    function renderClientsSidebar() {
+      const list = document.getElementById('clients-list');
+      const badge = document.getElementById('active-client-badge');
+      const activeClient = state.data.clients[state.activeClientId];
+      badge.textContent = activeClient ? `العميل: ${activeClient.name}` : 'العميل: —';
+
+      const clients = Object.values(state.data.clients);
+      if (clients.length === 0) {
+        list.innerHTML = `<div class="text-center text-slate-400 text-sm py-8">لا يوجد عملاء حالياً</div>`;
+        return;
+      }
+
+      list.innerHTML = clients.map((c) => {
+        const isActive = c.id === state.activeClientId;
+        return `
+          <div onclick="selectClient('${c.id}')" class="cursor-pointer rounded-xl p-3 flex items-center justify-between transition ${isActive ? 'bg-brand-blue text-white shadow-md' : 'bg-slate-100 hover:bg-slate-200 text-brand-ink'}">
+            <div>
+              <div class="font-bold text-sm">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] font-semibold ${isActive ? 'text-blue-100' : 'text-slate-500'}">كود: ${escapeHtml(c.code)}</div>
+            </div>
+            <button onclick="event.stopPropagation(); deleteClient('${c.id}')" class="p-1.5 rounded-lg ${isActive ? 'hover:bg-blue-700 text-white' : 'hover:bg-red-100 text-red-600'}" title="حذف العميل">
+              <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddClientModal() {
+      openModal('إضافة عميل (موكل) جديد', `
+        <form onsubmit="saveNewClient(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold mb-1">اسم العميل</label>
+            <input name="name" required placeholder="مثال: أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">كود الدخول الخاص بالعميل</label>
+            <input name="code" required placeholder="مثال: 2040" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-blue focus:outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-3 rounded-xl transition">حفظ العميل</button>
+        </form>
+      `);
+    }
+
+    function saveNewClient(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = fd.get('name').trim();
+      const code = fd.get('code').trim();
+      const id = generateId('client');
+      state.data.clients[id] = { id, name, code, cases: {}, sessions: {}, finances: {}, tasks: {}, chat: {} };
+      state.activeClientId = id;
+      pushDataToCloud();
+      closeModal();
+      renderClientsSidebar();
+      renderCurrentTab();
+    }
+
+    function deleteClient(clientId) {
+      if (!confirm('هل أنت متأكد من حذف هذا العميل وكل بياناته؟')) return;
+      delete state.data.clients[clientId];
+      ensureActiveClient();
+      pushDataToCloud();
+      renderClientsSidebar();
+      renderCurrentTab();
+    }
+
+    // 7. Navigation Tabs
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('tab-active');
+        } else {
+          btn.classList.remove('tab-active');
+        }
+      });
+      renderCurrentTab();
+    }
+
+    function getActiveClient() {
+      return state.data.clients[state.activeClientId] || null;
+    }
+
+    function renderCurrentTab() {
+      const main = document.getElementById('main-content');
+      const client = getActiveClient();
+
+      if (state.activeTab === 'about') {
+        main.innerHTML = renderAboutView();
+        return;
+      }
+      if (state.activeTab === 'suggestions') {
+        main.innerHTML = renderSuggestionsView();
+        return;
+      }
+
+      if (!client) {
+        main.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center">
+            <i class="fa-solid fa-user-plus text-4xl text-slate-300 mb-3"></i>
+            <p class="text-slate-500 font-bold">يرجى إضافة عميل أو اختيار عميل من القائمة الجانبية أولاً.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === 'home') main.innerHTML = renderHomeView(client);
+      else if (state.activeTab === 'cases') main.innerHTML = renderCasesView(client);
+      else if (state.activeTab === 'sessions') main.innerHTML = renderSessionsView(client);
+      else if (state.activeTab === 'finances') main.innerHTML = renderFinancesView(client);
+      else if (state.activeTab === 'tasks') main.innerHTML = renderTasksView(client);
+    }
+
+    function filterVisible(itemsObj) {
+      const list = Object.values(itemsObj || {});
+      if (state.role === 'lawyer') return list;
+      return list.filter((item) => item.visible !== false);
+    }
+
+    function toggleVisibility(section, itemId) {
+      const client = getActiveClient();
+      if (!client || !client[section] || !client[section][itemId]) return;
+      client[section][itemId].visible = client[section][itemId].visible === false ? true : false;
+      pushDataToCloud();
+      renderCurrentTab();
+    }
+
+    function deleteItem(section, itemId) {
+      const client = getActiveClient();
+      if (!client || !client[section]) return;
+      if (!confirm('هل تريد حذف هذا السجل؟')) return;
+      delete client[section][itemId];
+      pushDataToCloud();
+      renderCurrentTab();
+    }
+
+    // 8. Views Rendering
+    function renderHomeView(client) {
+      const casesCount = filterVisible(client.cases).length;
+      const sessionsCount = filterVisible(client.sessions).length;
+      const tasksCount = filterVisible(client.tasks).length;
+      const fins = filterVisible(client.finances);
+      const income = fins.filter((f) => f.type === 'income').reduce((s, f) => s + Number(f.amount || 0), 0);
+      const expense = fins.filter((f) => f.type === 'expense').reduce((s, f) => s + Number(f.amount || 0), 0);
+      const net = income - expense;
+
+      return `
+        <div class="mb-6">
+          <h1 class="text-2xl font-extrabold text-brand-black">مرحباً، ملف العميل: <span class="text-brand-blue">${escapeHtml(client.name)}</span></h1>
+          <p class="text-slate-500 text-sm font-semibold">ملخص شامل لحظي لكل القضايا والجلسات والحسابات والمهمات</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="switchTab('cases')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-blue transition">
+            <div class="text-brand-blue text-2xl mb-2"><i class="fa-solid fa-briefcase"></i></div>
+            <div class="text-3xl font-extrabold text-brand-black">${casesCount}</div>
+            <div class="text-sm font-bold text-slate-500">القضايا المسجلة</div>
+          </div>
+          <div onclick="switchTab('sessions')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-blue transition">
+            <div class="text-amber-500 text-2xl mb-2"><i class="fa-solid fa-gavel"></i></div>
+            <div class="text-3xl font-extrabold text-brand-black">${sessionsCount}</div>
+            <div class="text-sm font-bold text-slate-500">الجلسات</div>
+          </div>
+          <div onclick="switchTab('tasks')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-blue transition">
+            <div class="text-emerald-600 text-2xl mb-2"><i class="fa-solid fa-list-check"></i></div>
+            <div class="text-3xl font-extrabold text-brand-black">${tasksCount}</div>
+            <div class="text-sm font-bold text-slate-500">المهمات</div>
+          </div>
+          <div onclick="switchTab('finances')" class="cursor-pointer bg-brand-black text-white p-5 rounded-2xl shadow-md">
+            <div class="text-brand-yellow text-2xl mb-2"><i class="fa-solid fa-wallet"></i></div>
+            <div class="text-2xl font-extrabold">${net.toLocaleString()} ج.م</div>
+            <div class="text-sm font-bold text-slate-300">صافي المتبقي</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- CASES ---
+    function renderCasesView(client) {
+      const items = filterVisible(client.cases);
+      const addBtn = state.role === 'lawyer'
+        ? `<button onclick="openAddCaseModal()" class="bg-brand-blue hover:bg-brand-blueDark text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition"><i class="fa-solid fa-plus"></i> إضافة قضية</button>`
+        : '';
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-brand-black">القضايا</h1>
+            <p class="text-slate-500 text-sm">إدارة القضايا والتحكم في ظهورها للموكل</p>
+          </div>
+          ${addBtn}
+        </div>
+        ${items.length === 0 ? `<div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center text-slate-400 font-bold">لا توجد قضايا مسجلة حالياً.</div>` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map((c) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <h3 class="font-extrabold text-lg text-brand-black">${escapeHtml(c.title)}</h3>
+                    <div class="text-xs font-bold text-brand-blue">رقم القضية: ${escapeHtml(c.number)} — ${escapeHtml(c.court)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-brand-blue">${escapeHtml(c.status)}</span>
+                </div>
+                ${c.notes ? `<p class="text-sm text-slate-600 mt-2">${escapeHtml(c.notes)}</p>` : ''}
+                ${state.role === 'lawyer' ? `
+                  <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
+                    <button onclick="toggleVisibility('cases','${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 ${c.visible === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-50 text-emerald-700'}">
+                      <i class="fa-solid ${c.visible === false ? 'fa-eye-slash' : 'fa-eye'}"></i> ${c.visible === false ? 'مخفي عن الموكل' : 'ظاهر للموكل'}
                     </button>
-                </div>`;
-            }).join('');
-        }
+                    <button onclick="deleteItem('cases','${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100">
+                      <i class="fa-solid fa-trash"></i> حذف
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
 
-        window.selectClient = function(id) {
-            activeClientId = id;
-            renderSidebar();
-            renderHeaderInfo();
-            renderTab();
-            renderChatMessages();
-            closeSidebar();
-        };
+    function openAddCaseModal() {
+      openModal('إضافة قضية جديدة', `
+        <form onsubmit="saveCase(event)" class="space-y-4">
+          <div><label class="block text-sm font-bold mb-1">عنوان / موضوع القضية</label><input name="title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-sm font-bold mb-1">رقم القضية</label><input name="number" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-sm font-bold mb-1">المحكمة</label><input name="court" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          </div>
+          <div><label class="block text-sm font-bold mb-1">الحالة</label>
+            <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+              <option>جارية</option><option>تحت التجهيز</option><option>مؤجلة</option><option>منتهية بحكم</option>
+            </select>
+          </div>
+          <div><label class="block text-sm font-bold mb-1">ملاحظات</label><textarea name="notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea></div>
+          <button type="submit" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-3 rounded-xl">حفظ القضية</button>
+        </form>
+      `);
+    }
 
-        window.openClientModal = function() {
-            openModal(`
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="text-lg font-black text-brand-ink flex items-center gap-2"><i class="fa-solid fa-user-plus text-brand-blue"></i> إضافة عميل جديد</h3>
-                    <button onclick="window.closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <form onsubmit="window.saveClient(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold mb-1">اسم العميل *</label>
-                        <input id="m-client-name" required placeholder="مثال: أحمد محمد علي" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">رقم الهاتف (اختياري)</label>
-                        <input id="m-client-phone" placeholder="01xxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">كود دخول العميل (4 أرقام) *</label>
-                        <input id="m-client-code" required minlength="4" maxlength="6" placeholder="مثال: 4455" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-blue outline-none">
-                    </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm">حفظ العميل</button>
-                    </div>
-                </form>
-            `);
-        };
+    function saveCase(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+      if (!client.cases) client.cases = {};
+      const fd = new FormData(e.target);
+      const id = generateId('case');
+      client.cases[id] = {
+        id,
+        title: fd.get('title').trim(),
+        number: fd.get('number').trim(),
+        court: fd.get('court').trim(),
+        status: fd.get('status'),
+        notes: fd.get('notes').trim(),
+        visible: true
+      };
+      pushDataToCloud();
+      closeModal();
+      renderCurrentTab();
+    }
 
-        window.saveClient = async function(e) {
-            e.preventDefault();
-            const name = document.getElementById('m-client-name').value.trim();
-            const phone = document.getElementById('m-client-phone').value.trim();
-            const code = document.getElementById('m-client-code').value.trim();
-            const newRef = push(ref(db, 'do_it_ez/clients'));
-            await set(newRef, { name, phone, code, createdAt: Date.now() });
-            activeClientId = newRef.key;
-            window.closeModal();
-            showToast('تم إضافة العميل بنجاح');
-        };
+    // --- SESSIONS ---
+    function renderSessionsView(client) {
+      const items = filterVisible(client.sessions);
+      const addBtn = state.role === 'lawyer'
+        ? `<button onclick="openAddSessionModal()" class="bg-brand-blue hover:bg-brand-blueDark text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition"><i class="fa-solid fa-plus"></i> إضافة جلسة</button>`
+        : '';
 
-        window.deleteClient = function(id, name) {
-            confirmAction('حذف العميل', `هل أنت متأكد من حذف العميل "${name}"؟`, async () => {
-                await remove(ref(db, `do_it_ez/clients/${id}`));
-                if (activeClientId === id) activeClientId = null;
-                showToast('تم حذف العميل', 'info');
-            });
-        };
-
-        // ===================== NAVIGATION =====================
-        window.switchTab = function(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tab);
-            });
-            renderTab();
-        };
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
-        });
-
-        function requireClientEmptyState() {
-            return `
-            <div class="border-2 border-dashed border-slate-200 rounded-3xl p-10 text-center bg-slate-50/60 anim-fade">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-light text-brand-blue flex items-center justify-center mb-4">
-                    <i class="fa-solid fa-user-plus text-2xl"></i>
-                </div>
-                <h3 class="text-lg font-extrabold text-brand-ink mb-1">لا توجد بيانات بعد</h3>
-                <p class="text-sm text-brand-muted mb-5">أضف أو اختر عميلاً من القائمة الجانبية لعرض وإدارة القضايا والجلسات والحسابات.</p>
-                ${currentUser?.role === 'lawyer' ? `<button onclick="window.openClientModal()" class="px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow transition"><i class="fa-solid fa-plus ml-1 text-brand-gold"></i> إضافة أول عميل</button>` : ''}
-            </div>`;
-        }
-
-        function filterByClientAndRole(arr, checkVisibility = true) {
-            const isLawyer = currentUser?.role === 'lawyer';
-            return arr.filter(x => x.clientId === activeClientId && (!checkVisibility || isLawyer || x.isVisibleToClient === true));
-        }
-
-        function renderTab() {
-            const box = document.getElementById('tab-content');
-            if (!box || !currentUser) return;
-
-            if (currentTab === 'suggestions') return renderSuggestions(box);
-            if (currentTab === 'about') return renderAbout(box);
-            if (currentTab === 'home') return renderHome(box);
-
-            if (!activeClientId) {
-                box.innerHTML = requireClientEmptyState();
-                return;
-            }
-
-            if (currentTab === 'accounts') return renderAccounts(box);
-            if (currentTab === 'cases') return renderCases(box);
-            if (currentTab === 'sessions') return renderSessions(box);
-            if (currentTab === 'tasks') return renderTasks(box);
-        }
-
-        // ===================== 1. HOME =====================
-        function renderHome(box) {
-            const c = activeClientId ? dbData.clients[activeClientId] : null;
-            const accounts = activeClientId ? filterByClientAndRole(objToArr(dbData.accounts)) : [];
-            const cases = activeClientId ? filterByClientAndRole(objToArr(dbData.cases)) : [];
-            const sessions = activeClientId ? filterByClientAndRole(objToArr(dbData.sessions)) : [];
-            const tasks = activeClientId ? filterByClientAndRole(objToArr(dbData.tasks), false) : [];
-
-            const calc = calcAccounts(accounts);
-
-            box.innerHTML = `
-            <div class="space-y-6 anim-slide-up">
-                <div class="bg-gradient-to-l from-brand-blue to-brand-dark text-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-4 border-brand-gold flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-brand-gold text-xs font-bold mb-2">${currentUser.role === 'lawyer' ? 'لوحة تحكم المحامي' : 'بوابة الموكل'}</span>
-                        <h2 class="text-2xl sm:text-3xl font-black">أهلاً ${esc(currentUser.name)} 👋</h2>
-                        <p class="text-blue-100 text-sm mt-1">${c ? `الملف النشط حالياً: <strong class="text-brand-gold">${esc(c.name)}</strong>` : 'ابدأ بإضافة عميل جديد من القائمة الجانبية.'}</p>
-                    </div>
-                    <img src="logo.png" alt="DO IT EZ" class="h-16 w-16 object-contain rounded-2xl bg-white/10 p-1.5" onerror="this.style.display='none'">
-                </div>
-
-                ${!activeClientId ? requireClientEmptyState() : `
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div onclick="window.switchTab('cases')" class="cursor-pointer p-5 rounded-2xl border border-slate-200 bg-white hover:border-brand-blue shadow-sm transition">
-                        <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-slate-500">القضايا</span><i class="fa-solid fa-briefcase text-brand-blue text-lg"></i></div>
-                        <div class="text-3xl font-black text-brand-ink">${cases.length}</div>
-                    </div>
-                    <div onclick="window.switchTab('sessions')" class="cursor-pointer p-5 rounded-2xl border border-slate-200 bg-white hover:border-brand-blue shadow-sm transition">
-                        <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-slate-500">الجلسات</span><i class="fa-solid fa-gavel text-brand-yellow text-lg"></i></div>
-                        <div class="text-3xl font-black text-brand-ink">${sessions.length}</div>
-                    </div>
-                    <div onclick="window.switchTab('tasks')" class="cursor-pointer p-5 rounded-2xl border border-slate-200 bg-white hover:border-brand-blue shadow-sm transition">
-                        <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-slate-500">المهمات</span><i class="fa-solid fa-list-check text-emerald-600 text-lg"></i></div>
-                        <div class="text-3xl font-black text-brand-ink">${tasks.length}</div>
-                    </div>
-                    <div onclick="window.switchTab('accounts')" class="cursor-pointer p-5 rounded-2xl border border-slate-200 bg-amber-50/70 hover:border-brand-gold shadow-sm transition">
-                        <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-slate-600">مجموع المتبقي</span><i class="fa-solid fa-wallet text-brand-yellow text-lg"></i></div>
-                        <div class="text-2xl font-black text-brand-ink">${fmtNum(calc.totalRemaining)} <span class="text-xs font-bold">ج.م</span></div>
-                    </div>
-                </div>`}
-            </div>`;
-        }
-
-        // ===================== 2. ACCOUNTS =====================
-        function calcAccounts(items) {
-            let custody = 0, expenses = 0, fees = 0, paid = 0;
-            items.forEach(i => {
-                const amt = Number(i.amount) || 0;
-                if (i.type === 'عهدة') custody += amt;
-                else if (i.type === 'انتقالات ومصروفات') expenses += amt;
-                else if (i.type === 'أتعاب') fees += amt;
-                else if (i.type === 'دفعة') paid += amt;
-            });
-            const remainingCustody = custody - expenses;
-            const totalRemaining = (fees - paid) - (remainingCustody > 0 ? 0 : remainingCustody);
-            return { custody, expenses, fees, paid, remainingCustody, totalRemaining: fees - paid + (expenses > custody ? expenses - custody : 0) };
-        }
-
-        function renderAccounts(box) {
-            const isLawyer = currentUser.role === 'lawyer';
-            const items = filterByClientAndRole(objToArr(dbData.accounts)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-            const c = calcAccounts(items);
-
-            box.innerHTML = `
-            <div class="space-y-6 anim-slide-up">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-2xl font-black text-brand-ink">الحسابات والعهدة</h2>
-                        <p class="text-sm text-brand-muted">حساب تلقائي لإجمالي العهدة ومجموع الصرف والمتبقي</p>
-                    </div>
-                    ${isLawyer ? `<button onclick="window.openAccountModal()" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow transition flex items-center gap-2"><i class="fa-solid fa-plus text-brand-gold"></i> إضافة بند مالي</button>` : ''}
-                </div>
-
-                <!-- Summary Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200">
-                        <div class="text-xs font-bold text-brand-blue mb-1">إجمالي العهدة</div>
-                        <div class="text-2xl font-black text-brand-ink">${fmtNum(c.custody)} <span class="text-xs">ج.م</span></div>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-red-50 border border-red-200">
-                        <div class="text-xs font-bold text-red-700 mb-1">مجموع الصرف (انتقالات ومصروفات)</div>
-                        <div class="text-2xl font-black text-red-700">${fmtNum(c.expenses)} <span class="text-xs">ج.م</span></div>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
-                        <div class="text-xs font-bold text-amber-800 mb-1">المتبقي من العهدة</div>
-                        <div class="text-2xl font-black text-amber-800">${fmtNum(c.remainingCustody)} <span class="text-xs">ج.م</span></div>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-slate-900 text-white border-b-4 border-brand-gold">
-                        <div class="text-xs font-bold text-brand-gold mb-1">مجموع المتبقي الإجمالي</div>
-                        <div class="text-2xl font-black">${fmtNum(c.totalRemaining)} <span class="text-xs">ج.م</span></div>
-                    </div>
-                </div>
-
-                ${!items.length ? `<div class="border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">لا توجد بنود مالية مسجلة حتى الآن.</div>` : `
-                <div class="space-y-3">
-                    ${items.map(i => `
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 transition ${isLawyer && !i.isVisibleToClient ? 'hidden-item-card' : ''}">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${i.type === 'عهدة' ? 'bg-blue-100 text-brand-blue' : i.type === 'انتقالات ومصروفات' ? 'bg-red-100 text-red-700' : i.type === 'دفعة' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${esc(i.type)}</span>
-                            <div class="min-w-0">
-                                <div class="font-bold text-brand-ink text-sm truncate">${esc(i.description)}</div>
-                                <div class="text-[11px] text-slate-400">${esc(i.date || '')}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="font-black text-brand-ink text-base">${fmtNum(i.amount)} ج.م</div>
-                            ${isLawyer ? `
-                            <button onclick="window.toggleVisibility('accounts', '${i.id}', ${!!i.isVisibleToClient})" class="p-2 rounded-xl border ${i.isVisibleToClient ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-slate-100 border-slate-200 text-slate-500'}" title="${i.isVisibleToClient ? 'ظاهر للعميل' : 'مخفي عن العميل'}">
-                                <i class="fa-solid ${i.isVisibleToClient ? 'fa-eye' : 'fa-eye-slash'}"></i>
-                            </button>
-                            <button onclick="window.deleteItem('accounts', '${i.id}')" class="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
-                            ` : ''}
-                        </div>
-                    </div>`).join('')}
-                </div>`}
-            </div>`;
-        }
-
-        window.openAccountModal = function() {
-            const today = new Date().toISOString().split('T')[0];
-            openModal(`
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="text-lg font-black text-brand-ink">إضافة بند مالي</h3>
-                    <button onclick="window.closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <form onsubmit="window.saveAccount(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold mb-1">النوع</label>
-                        <select id="m-acc-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white">
-                            <option value="عهدة">عهدة</option>
-                            <option value="انتقالات ومصروفات">انتقالات ومصروفات</option>
-                            <option value="أتعاب">أتعاب</option>
-                            <option value="دفعة">دفعة</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">الوصف *</label>
-                        <input id="m-acc-desc" required placeholder="مثال: انتقال لمحكمة شمال القاهرة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-sm font-bold mb-1">المبلغ (ج.م) *</label>
-                            <input id="m-acc-amount" type="number" step="any" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-bold mb-1">التاريخ</label>
-                            <input id="m-acc-date" type="date" value="${today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
-                        </div>
-                    </div>
-                    <label class="flex items-center gap-2 text-sm font-bold cursor-pointer">
-                        <input id="m-acc-visible" type="checkbox" checked class="w-4 h-4 accent-brand-blue"> إظهار هذا البند للعميل
-                    </label>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue text-white font-bold text-sm">حفظ</button>
-                    </div>
-                </form>
-            `);
-        };
-
-        window.saveAccount = async function(e) {
-            e.preventDefault();
-            const newRef = push(ref(db, 'do_it_ez/accounts'));
-            await set(newRef, {
-                clientId: activeClientId,
-                type: document.getElementById('m-acc-type').value,
-                description: document.getElementById('m-acc-desc').value.trim(),
-                amount: Number(document.getElementById('m-acc-amount').value),
-                date: document.getElementById('m-acc-date').value,
-                isVisibleToClient: document.getElementById('m-acc-visible').checked
-            });
-            window.closeModal();
-            showToast('تم إضافة البند المالي');
-        };
-
-        // ===================== 3. CASES =====================
-        function renderCases(box) {
-            const isLawyer = currentUser.role === 'lawyer';
-            const items = filterByClientAndRole(objToArr(dbData.cases));
-
-            box.innerHTML = `
-            <div class="space-y-6 anim-slide-up">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-2xl font-black text-brand-ink">القضايا</h2>
-                        <p class="text-sm text-brand-muted">متابعة جميع القضايا والتحكم في ظهورها للموكل</p>
-                    </div>
-                    ${isLawyer ? `<button onclick="window.openCaseModal()" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow transition flex items-center gap-2"><i class="fa-solid fa-plus text-brand-gold"></i> إضافة قضية</button>` : ''}
-                </div>
-
-                ${!items.length ? `<div class="border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">لا توجد قضايا مسجلة حالياً.</div>` : `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    ${items.map(c => `
-                    <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm ${isLawyer && !c.isVisibleToClient ? 'hidden-item-card' : ''}">
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <div>
-                                <span class="text-[11px] font-bold text-brand-blue bg-blue-50 px-2.5 py-0.5 rounded-lg">رقم: ${esc(c.number || '-')}</span>
-                                <h3 class="font-black text-brand-ink text-base mt-1.5">${esc(c.title)}</h3>
-                            </div>
-                            ${isLawyer ? `
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="window.toggleVisibility('cases', '${c.id}', ${!!c.isVisibleToClient})" class="p-2 rounded-xl border ${c.isVisibleToClient ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-slate-100 border-slate-200 text-slate-500'}"><i class="fa-solid ${c.isVisibleToClient ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
-                                <button onclick="window.deleteItem('cases', '${c.id}')" class="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
-                            </div>` : ''}
-                        </div>
-                        <div class="text-xs text-slate-500 space-y-1">
-                            <div><i class="fa-solid fa-building-columns ml-1 text-brand-yellow"></i> المحكمة: <strong>${esc(c.court || '-')}</strong></div>
-                            <div><i class="fa-solid fa-circle-info ml-1 text-brand-blue"></i> الحالة: <strong>${esc(c.status || 'متداولة')}</strong></div>
-                            ${c.notes ? `<div class="pt-2 text-slate-600 bg-slate-50 p-2.5 rounded-xl mt-2">${esc(c.notes)}</div>` : ''}
-                        </div>
-                    </div>`).join('')}
-                </div>`}
-            </div>`;
-        }
-
-        window.openCaseModal = function() {
-            openModal(`
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="text-lg font-black text-brand-ink">إضافة قضية جديدة</h3>
-                    <button onclick="window.closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <form onsubmit="window.saveCase(event)" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-sm font-bold mb-1">رقم القضية</label><input id="m-case-num" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                        <div><label class="block text-sm font-bold mb-1">الحالة</label><input id="m-case-status" value="متداولة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                    </div>
-                    <div><label class="block text-sm font-bold mb-1">موضوع / عنوان القضية *</label><input id="m-case-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                    <div><label class="block text-sm font-bold mb-1">المحكمة</label><input id="m-case-court" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                    <div><label class="block text-sm font-bold mb-1">ملاحظات</label><textarea id="m-case-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea></div>
-                    <label class="flex items-center gap-2 text-sm font-bold cursor-pointer"><input id="m-case-visible" type="checkbox" checked class="w-4 h-4 accent-brand-blue"> إظهار القضية للعميل</label>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue text-white font-bold text-sm">حفظ</button>
-                    </div>
-                </form>
-            `);
-        };
-
-        window.saveCase = async function(e) {
-            e.preventDefault();
-            await set(push(ref(db, 'do_it_ez/cases')), {
-                clientId: activeClientId,
-                number: document.getElementById('m-case-num').value.trim(),
-                status: document.getElementById('m-case-status').value.trim(),
-                title: document.getElementById('m-case-title').value.trim(),
-                court: document.getElementById('m-case-court').value.trim(),
-                notes: document.getElementById('m-case-notes').value.trim(),
-                isVisibleToClient: document.getElementById('m-case-visible').checked
-            });
-            window.closeModal();
-            showToast('تم إضافة القضية بنجاح');
-        };
-
-        // ===================== 4. SESSIONS =====================
-        function renderSessions(box) {
-            const isLawyer = currentUser.role === 'lawyer';
-            const items = filterByClientAndRole(objToArr(dbData.sessions)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            box.innerHTML = `
-            <div class="space-y-6 anim-slide-up">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-2xl font-black text-brand-ink">الجلسات</h2>
-                        <p class="text-sm text-brand-muted">مواعيد الجلسات والقرارات مع زر العين للتحكم في الرؤية</p>
-                    </div>
-                    ${isLawyer ? `<button onclick="window.openSessionModal()" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow transition flex items-center gap-2"><i class="fa-solid fa-plus text-brand-gold"></i> إضافة جلسة</button>` : ''}
-                </div>
-
-                ${!items.length ? `<div class="border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">لا توجد جلسات مسجلة حالياً.</div>` : `
-                <div class="space-y-3">
-                    ${items.map(s => `
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 ${isLawyer && !s.isVisibleToClient ? 'hidden-item-card' : ''}">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-calendar-day ml-1"></i>${esc(s.date)}</span>
-                                <span class="text-xs font-bold text-brand-blue">${esc(s.court || '')}</span>
-                            </div>
-                            <div class="font-extrabold text-brand-ink text-sm">${esc(s.caseTitle)}</div>
-                            ${s.decision ? `<div class="text-xs text-slate-600 mt-1">القرار / الملاحظات: ${esc(s.decision)}</div>` : ''}
-                        </div>
-                        ${isLawyer ? `
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="window.toggleVisibility('sessions', '${s.id}', ${!!s.isVisibleToClient})" class="p-2 rounded-xl border ${s.isVisibleToClient ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-slate-100 border-slate-200 text-slate-500'}"><i class="fa-solid ${s.isVisibleToClient ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
-                            <button onclick="window.deleteItem('sessions', '${s.id}')" class="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
-                        </div>` : ''}
-                    </div>`).join('')}
-                </div>`}
-            </div>`;
-        }
-
-        window.openSessionModal = function() {
-            const today = new Date().toISOString().split('T')[0];
-            openModal(`
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="text-lg font-black text-brand-ink">إضافة جلسة جديدة</h3>
-                    <button onclick="window.closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <form onsubmit="window.saveSessionItem(event)" class="space-y-4">
-                    <div><label class="block text-sm font-bold mb-1">القضية *</label><input id="m-ses-case" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-sm font-bold mb-1">تاريخ الجلسة *</label><input id="m-ses-date" type="date" value="${today}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                        <div><label class="block text-sm font-bold mb-1">المحكمة</label><input id="m-ses-court" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                    </div>
-                    <div><label class="block text-sm font-bold mb-1">القرار / ملاحظات</label><textarea id="m-ses-dec" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea></div>
-                    <label class="flex items-center gap-2 text-sm font-bold cursor-pointer"><input id="m-ses-visible" type="checkbox" checked class="w-4 h-4 accent-brand-blue"> إظهار الجلسة للعميل</label>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue text-white font-bold text-sm">حفظ</button>
-                    </div>
-                </form>
-            `);
-        };
-
-        window.saveSessionItem = async function(e) {
-            e.preventDefault();
-            await set(push(ref(db, 'do_it_ez/sessions')), {
-                clientId: activeClientId,
-                caseTitle: document.getElementById('m-ses-case').value.trim(),
-                date: document.getElementById('m-ses-date').value,
-                court: document.getElementById('m-ses-court').value.trim(),
-                decision: document.getElementById('m-ses-dec').value.trim(),
-                isVisibleToClient: document.getElementById('m-ses-visible').checked
-            });
-            window.closeModal();
-            showToast('تم إضافة الجلسة بنجاح');
-        };
-
-        // ===================== 5. TASKS =====================
-        function renderTasks(box) {
-            const isLawyer = currentUser.role === 'lawyer';
-            const items = filterByClientAndRole(objToArr(dbData.tasks), false).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-            const badge = (s) => {
-                if (s === 'تم الإنجاز') return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-                if (s === 'قارب على الانتهاء') return 'bg-amber-100 text-amber-800 border-amber-200';
-                return 'bg-blue-100 text-brand-blue border-blue-200';
-            };
-
-            box.innerHTML = `
-            <div class="space-y-6 anim-slide-up">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-2xl font-black text-brand-ink">المهمات (Tasks)</h2>
-                        <p class="text-sm text-brand-muted">الطلبات والمهمات المتبادلة بين العميل والمحامي</p>
-                    </div>
-                    <button onclick="window.openTaskModal()" class="px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-brand-dark text-white font-bold text-sm shadow transition flex items-center gap-2"><i class="fa-solid fa-plus text-brand-gold"></i> إضافة مهمة</button>
-                </div>
-
-                ${!items.length ? `<div class="border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">لا توجد مهمات حالياً.</div>` : `
-                <div class="space-y-3">
-                    ${items.map(t => `
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-extrabold text-brand-ink text-sm">${esc(t.title)}</h3>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${badge(t.status)}">${esc(t.status || 'مازال العمل')}</span>
-                                ${isLawyer ? `<button onclick="window.deleteItem('tasks', '${t.id}')" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
-                            </div>
-                        </div>
-                        ${t.details ? `<p class="text-xs text-slate-600">${esc(t.details)}</p>` : ''}
-                        ${t.lawyerNote ? `<div class="text-xs bg-amber-50 border border-amber-200 text-amber-900 p-2.5 rounded-xl"><strong>ملاحظة المحامي:</strong> ${esc(t.lawyerNote)}</div>` : ''}
-                        ${isLawyer ? `
-                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                            <button onclick="window.updateTaskStatus('${t.id}', 'تم الإنجاز')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">تم الإنجاز</button>
-                            <button onclick="window.updateTaskStatus('${t.id}', 'قارب على الانتهاء')" class="px-3 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold">قارب على الانتهاء</button>
-                            <button onclick="window.updateTaskStatus('${t.id}', 'مازال العمل')" class="px-3 py-1 rounded-lg bg-brand-blue text-white text-[11px] font-bold">مازال العمل</button>
-                            <button onclick="window.openTaskNoteModal('${t.id}', '${esc(t.lawyerNote || '')}')" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">إضافة ملاحظة</button>
-                        </div>` : ''}
-                    </div>`).join('')}
-                </div>`}
-            </div>`;
-        }
-
-        window.openTaskModal = function() {
-            openModal(`
-                <div class="flex items-center justify-between mb-5">
-                    <h3 class="text-lg font-black text-brand-ink">إضافة مهمة / طلب جديد</h3>
-                    <button onclick="window.closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <form onsubmit="window.saveTask(event)" class="space-y-4">
-                    <div><label class="block text-sm font-bold mb-1">عنوان المهمة *</label><input id="m-task-title" required placeholder="مثال: استخراج شهادة من الجدول" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></div>
-                    <div><label class="block text-sm font-bold mb-1">تفاصيل إضافية</label><textarea id="m-task-details" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea></div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue text-white font-bold text-sm">إرسال</button>
-                    </div>
-                </form>
-            `);
-        };
-
-        window.saveTask = async function(e) {
-            e.preventDefault();
-            await set(push(ref(db, 'do_it_ez/tasks')), {
-                clientId: activeClientId,
-                title: document.getElementById('m-task-title').value.trim(),
-                details: document.getElementById('m-task-details').value.trim(),
-                status: 'مازال العمل',
-                lawyerNote: '',
-                createdAt: Date.now()
-            });
-            window.closeModal();
-            showToast('تم إرسال المهمة بنجاح');
-        };
-
-        window.updateTaskStatus = async function(id, status) {
-            await update(ref(db, `do_it_ez/tasks/${id}`), { status });
-            showToast(`تم تحديث الحالة إلى: ${status}`);
-        };
-
-        window.openTaskNoteModal = function(id, currentNote) {
-            openModal(`
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-black text-brand-ink">ملاحظة المحامي</h3>
-                    <button onclick="window.closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <form onsubmit="window.saveTaskNote(event, '${id}')" class="space-y-4">
-                    <textarea id="m-task-note" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" placeholder="اكتب ملاحظتك للعميل...">${esc(currentNote)}</textarea>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-sm">إلغاء</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-blue text-white font-bold text-sm">حفظ</button>
-                    </div>
-                </form>
-            `);
-        };
-
-        window.saveTaskNote = async function(e, id) {
-            e.preventDefault();
-            await update(ref(db, `do_it_ez/tasks/${id}`), { lawyerNote: document.getElementById('m-task-note').value.trim() });
-            window.closeModal();
-            showToast('تم حفظ الملاحظة');
-        };
-
-        // Shared Visibility & Delete
-        window.toggleVisibility = async function(node, id, current) {
-            await update(ref(db, `do_it_ez/${node}/${id}`), { isVisibleToClient: !current });
-            showToast(!current ? 'تم إظهار العنصر للعميل' : 'تم إخفاء العنصر عن العميل', 'info');
-        };
-
-        window.deleteItem = function(node, id) {
-            confirmAction('تأكيد الحذف', 'هل أنت متأكد من حذف هذا العنصر نهائياً؟', async () => {
-                await remove(ref(db, `do_it_ez/${node}/${id}`));
-                showToast('تم الحذف بنجاح', 'info');
-            });
-        };
-
-        // ===================== 6. SUGGESTIONS =====================
-        function renderSuggestions(box) {
-            const links = [
-                { name: 'النيابة العامة', desc: 'الاستعلام عن القضايا، المخالفات المرورية، وخدمات النيابة العامة.', url: 'https://ppo.gov.eg', icon: 'fa-scale-balanced', color: 'bg-blue-50 text-brand-blue border-blue-200' },
-                { name: 'بوابة مصر الرقمية', desc: 'الخدمات الحكومية الإلكترونية، التوثيق، والتوكيلات الرسمية.', url: 'https://digital.gov.eg', icon: 'fa-landmark', color: 'bg-amber-50 text-amber-700 border-amber-200' },
-                { name: 'Gemini الذكاء الاصطناعي', desc: 'مساعد ذكي لصياغة المسودات وتلخيص النصوص القانونية بسرعة.', url: 'https://gemini.google.com', icon: 'fa-wand-magic-sparkles', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
-            ];
-            box.innerHTML = `
-            <div class="space-y-6 anim-slide-up">
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-brand-black">الجلسات</h1>
+            <p class="text-slate-500 text-sm">مواعيد الجلسات والقرارات والمطلوب</p>
+          </div>
+          ${addBtn}
+        </div>
+        ${items.length === 0 ? `<div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center text-slate-400 font-bold">لا توجد جلسات مسجلة حالياً.</div>` : `
+          <div class="space-y-3">
+            ${items.map((s) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-2xl font-black text-brand-ink">اقتراحات وروابط مهمة</h2>
-                    <p class="text-sm text-brand-muted">منصات سريعة ومفيدة للعمل القانوني اليومي</p>
+                  <div class="text-xs font-bold text-amber-600 mb-1"><i class="fa-regular fa-calendar ml-1"></i> ${escapeHtml(s.date)} — ${escapeHtml(s.court)}</div>
+                  <div class="font-extrabold text-brand-black">القرار: ${escapeHtml(s.decision)}</div>
+                  ${s.required ? `<div class="text-sm text-slate-600 mt-1">المطلوب: ${escapeHtml(s.required)}</div>` : ''}
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    ${links.map(l => `
-                    <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="group p-6 rounded-3xl border border-slate-200 bg-white hover:border-brand-blue hover:shadow-lg transition flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 rounded-2xl border ${l.color} flex items-center justify-center mb-4">
-                                <i class="fa-solid ${l.icon} text-xl"></i>
-                            </div>
-                            <h3 class="font-black text-lg text-brand-ink group-hover:text-brand-blue transition">${l.name}</h3>
-                            <p class="text-sm text-brand-muted mt-1.5">${l.desc}</p>
-                        </div>
-                        <div class="mt-5 text-xs font-extrabold text-brand-blue flex items-center gap-1.5">
-                            <span>فتح الموقع</span><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </div>
-                    </a>`).join('')}
+                ${state.role === 'lawyer' ? `
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleVisibility('sessions','${s.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${s.visible === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-50 text-emerald-700'}">
+                      <i class="fa-solid ${s.visible === false ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                    </button>
+                    <button onclick="deleteItem('sessions','${s.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function openAddSessionModal() {
+      openModal('إضافة جلسة جديدة', `
+        <form onsubmit="saveSession(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-sm font-bold mb-1">تاريخ الجلسة</label><input type="date" name="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-sm font-bold mb-1">المحكمة / الدائرة</label><input name="court" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          </div>
+          <div><label class="block text-sm font-bold mb-1">القرار</label><input name="decision" required placeholder="مثال: تأجيل للاطلاع" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          <div><label class="block text-sm font-bold mb-1">المطلوب تنفيذه</label><textarea name="required" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea></div>
+          <button type="submit" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-3 rounded-xl">حفظ الجلسة</button>
+        </form>
+      `);
+    }
+
+    function saveSession(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+      if (!client.sessions) client.sessions = {};
+      const fd = new FormData(e.target);
+      const id = generateId('sess');
+      client.sessions[id] = {
+        id,
+        date: fd.get('date'),
+        court: fd.get('court').trim(),
+        decision: fd.get('decision').trim(),
+        required: fd.get('required').trim(),
+        visible: true
+      };
+      pushDataToCloud();
+      closeModal();
+      renderCurrentTab();
+    }
+
+    // --- FINANCES ---
+    function renderFinancesView(client) {
+      const items = filterVisible(client.finances);
+      const income = items.filter((f) => f.type === 'income').reduce((s, f) => s + Number(f.amount || 0), 0);
+      const expense = items.filter((f) => f.type === 'expense').reduce((s, f) => s + Number(f.amount || 0), 0);
+      const net = income - expense;
+
+      const addBtn = state.role === 'lawyer'
+        ? `<button onclick="openAddFinanceModal()" class="bg-brand-blue hover:bg-brand-blueDark text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition"><i class="fa-solid fa-plus"></i> إضافة حساب</button>`
+        : '';
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-brand-black">الحسابات</h1>
+            <p class="text-slate-500 text-sm">حساب تلقائي لإجمالي الدفعات والمصاريف والمتبقي</p>
+          </div>
+          ${addBtn}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+            <div class="text-xs font-bold text-brand-blue mb-1">إجمالي الدفعات / الأتعاب</div>
+            <div class="text-2xl font-extrabold text-brand-black">${income.toLocaleString()} ج.م</div>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-2xl p-5">
+            <div class="text-xs font-bold text-red-600 mb-1">إجمالي المصاريف</div>
+            <div class="text-2xl font-extrabold text-brand-black">${expense.toLocaleString()} ج.م</div>
+          </div>
+          <div class="bg-brand-black text-white rounded-2xl p-5 shadow-md">
+            <div class="text-xs font-bold text-brand-yellow mb-1">صافي المتبقي</div>
+            <div class="text-2xl font-extrabold">${net.toLocaleString()} ج.م</div>
+          </div>
+        </div>
+        ${items.length === 0 ? `<div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center text-slate-400 font-bold">لا توجد حسابات مسجلة حتى الآن.</div>` : `
+          <div class="space-y-3">
+            ${items.map((f) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-extrabold text-brand-black">${escapeHtml(f.desc)}</div>
+                  <div class="text-xs text-slate-500 font-semibold">${escapeHtml(f.date || '')} — ${f.type === 'income' ? 'أتعاب / دفعة' : 'مصاريف'}</div>
                 </div>
-            </div>`;
-        }
-
-        // ===================== 7. ABOUT =====================
-        function renderAbout(box) {
-            box.innerHTML = `
-            <div class="max-w-2xl mx-auto anim-slide-up">
-                <div class="bg-white rounded-3xl border border-slate-200 border-t-4 border-t-brand-gold shadow-xl p-8 text-center space-y-5">
-                    <div class="w-20 h-20 mx-auto flex items-center justify-center">
-                        <img src="logo.png" alt="DO IT EZ" class="h-20 w-20 object-contain rounded-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="hidden w-16 h-16 bg-brand-blue text-brand-gold rounded-2xl items-center justify-center shadow-lg">
-                            <i class="fa-solid fa-scale-balanced text-3xl"></i>
-                        </div>
-                    </div>
-                    <h2 class="text-3xl font-black text-brand-ink">DO IT <span class="text-brand-yellow">EZ</span></h2>
-                    <p class="text-brand-muted text-sm leading-relaxed">
-                        منصة قانونية ذكية تهدف لتسهيل التواصل بين المحامي وموكليه، ومتابعة القضايا، الجلسات، الحسابات والعهدة، والمهمات في مكان واحد آمن وسريع.
-                    </p>
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                        <div class="text-sm font-bold text-brand-ink">تم إنشاء الموقع بواسطة ستوديو <span class="text-brand-blue font-black">UNITE CODE STUDIO</span></div>
-                        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-                            <a href="tel:01024791201" class="px-4 py-2 rounded-xl bg-brand-blue text-white font-bold text-sm flex items-center gap-2 hover:bg-brand-dark transition">
-                                <i class="fa-solid fa-phone text-brand-gold"></i> 01024791201
-                            </a>
-                            <a href="https://wa.me/201024791201" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center gap-2 hover:bg-emerald-700 transition">
-                                <i class="fa-brands fa-whatsapp text-lg"></i> واتساب
-                            </a>
-                        </div>
-                    </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-extrabold text-lg ${f.type === 'income' ? 'text-emerald-600' : 'text-red-600'}">${Number(f.amount).toLocaleString()} ج.م</span>
+                  ${state.role === 'lawyer' ? `
+                    <button onclick="toggleVisibility('finances','${f.id}')" class="p-2 rounded-lg text-xs ${f.visible === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-50 text-emerald-700'}"><i class="fa-solid ${f.visible === false ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
+                    <button onclick="deleteItem('finances','${f.id}')" class="p-2 rounded-lg text-xs bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></button>
+                  ` : ''}
                 </div>
-            </div>`;
-        }
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
 
-        // ===================== 8. FLOATING CHAT =====================
-        const chatPanel = document.getElementById('chat-panel');
-        document.getElementById('toggle-chat-btn').onclick = () => {
-            const isClosed = chatPanel.classList.contains('chat-closed');
-            chatPanel.classList.toggle('chat-closed', !isClosed);
-            chatPanel.classList.toggle('chat-open', isClosed);
-            if (isClosed) renderChatMessages();
-        };
-        document.getElementById('close-chat-btn').onclick = () => {
-            chatPanel.classList.add('chat-closed');
-            chatPanel.classList.remove('chat-open');
-        };
+    function openAddFinanceModal() {
+      openModal('إضافة بند حسابات', `
+        <form onsubmit="saveFinance(event)" class="space-y-4">
+          <div><label class="block text-sm font-bold mb-1">النوع</label>
+            <select name="type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+              <option value="income">دفعة / أتعاب</option>
+              <option value="expense">مصاريف / رسوم</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-sm font-bold mb-1">المبلغ (ج.م)</label><input type="number" step="0.01" name="amount" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-sm font-bold mb-1">التاريخ</label><input type="date" name="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          </div>
+          <div><label class="block text-sm font-bold mb-1">البيان / الوصف</label><input name="desc" required placeholder="مثال: دفعة مقدمة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          <button type="submit" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-3 rounded-xl">حفظ البند</button>
+        </form>
+      `);
+    }
 
-        function renderChatMessages() {
-            const container = document.getElementById('chat-messages');
-            const title = document.getElementById('chat-header-title');
-            if (!activeClientId) {
-                title.textContent = 'الشات المباشر';
-                container.innerHTML = `<div class="text-center text-xs text-slate-400 mt-10">اختر عميلاً أولاً لبدء المحادثة.</div>`;
-                return;
-            }
-            const client = dbData.clients[activeClientId];
-            title.textContent = currentUser.role === 'lawyer' ? `محادثة: ${client ? client.name : ''}` : 'محادثة مع المحامي';
-            const msgs = objToArr(dbData.chats[activeClientId]).sort((a, b) => (a.time || 0) - (b.time || 0));
+    function saveFinance(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+      if (!client.finances) client.finances = {};
+      const fd = new FormData(e.target);
+      const id = generateId('fin');
+      client.finances[id] = {
+        id,
+        type: fd.get('type'),
+        amount: Number(fd.get('amount')),
+        date: fd.get('date'),
+        desc: fd.get('desc').trim(),
+        visible: true
+      };
+      pushDataToCloud();
+      closeModal();
+      renderCurrentTab();
+    }
 
-            if (!msgs.length) {
-                container.innerHTML = `<div class="text-center text-xs text-slate-400 mt-10">لا توجد رسائل بعد. ابدأ المحادثة الآن!</div>`;
-                return;
-            }
+    // --- TASKS ---
+    function renderTasksView(client) {
+      const items = filterVisible(client.tasks);
+      const addBtn = state.role === 'lawyer'
+        ? `<button onclick="openAddTaskModal()" class="bg-brand-blue hover:bg-brand-blueDark text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition"><i class="fa-solid fa-plus"></i> إضافة مهمة</button>`
+        : '';
 
-            container.innerHTML = msgs.map(m => {
-                const mine = m.senderRole === currentUser.role;
-                const timeStr = m.time ? new Date(m.time).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
-                return `
-                <div class="flex flex-col ${mine ? 'items-start' : 'items-end'}">
-                    <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs font-medium shadow-sm ${mine ? 'bg-brand-blue text-white rounded-br-sm' : 'bg-white border border-slate-200 text-brand-ink rounded-bl-sm'}">
-                        <div class="text-[10px] font-bold mb-0.5 ${mine ? 'text-brand-gold' : 'text-brand-blue'}">${esc(m.senderName)}</div>
-                        <div>${esc(m.text)}</div>
-                    </div>
-                    <span class="text-[9px] text-slate-400 mt-0.5 px-1">${timeStr}</span>
-                </div>`;
-            }).join('');
-            container.scrollTop = container.scrollHeight;
-        }
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-brand-black">المهمات (Tasks)</h1>
+            <p class="text-slate-500 text-sm">متابعة الطلبات والمهمات اليومية</p>
+          </div>
+          ${addBtn}
+        </div>
+        ${items.length === 0 ? `<div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center text-slate-400 font-bold">لا توجد مهمات حالياً.</div>` : `
+          <div class="space-y-3">
+            ${items.map((t) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-extrabold text-brand-black">${escapeHtml(t.title)}</div>
+                  <div class="text-xs text-slate-500 font-semibold">الموعد: ${escapeHtml(t.dueDate || '—')} — ${escapeHtml(t.status)}</div>
+                </div>
+                ${state.role === 'lawyer' ? `
+                  <div class="flex items-center gap-2">
+                    <button onclick="toggleVisibility('tasks','${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${t.visible === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-50 text-emerald-700'}"><i class="fa-solid ${t.visible === false ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
+                    <button onclick="deleteItem('tasks','${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
 
-        document.getElementById('chat-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!activeClientId) return showToast('اختر عميلاً أولاً', 'error');
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-            input.value = '';
-            await set(push(ref(db, `do_it_ez/chats/${activeClientId}`)), {
-                senderRole: currentUser.role,
-                senderName: currentUser.name,
-                text,
-                time: Date.now()
-            });
-        });
+    function openAddTaskModal() {
+      openModal('إضافة مهمة جديدة', `
+        <form onsubmit="saveTask(event)" class="space-y-4">
+          <div><label class="block text-sm font-bold mb-1">المهمة / الطلب</label><input name="title" required placeholder="مثال: تجهيز حافظة مستندات" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-sm font-bold mb-1">تاريخ الاستحقاق</label><input type="date" name="dueDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-sm font-bold mb-1">الحالة</label>
+              <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                <option>قيد التنفيذ</option><option>مكتملة</option><option>عاجلة</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-bold py-3 rounded-xl">حفظ المهمة</button>
+        </form>
+      `);
+    }
 
-        // Start App
-        loadSession();
-    </script>
+    function saveTask(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+      if (!client.tasks) client.tasks = {};
+      const fd = new FormData(e.target);
+      const id = generateId('task');
+      client.tasks[id] = {
+        id,
+        title: fd.get('title').trim(),
+        dueDate: fd.get('dueDate'),
+        status: fd.get('status'),
+        visible: true
+      };
+      pushDataToCloud();
+      closeModal();
+      renderCurrentTab();
+    }
+
+    // --- SUGGESTIONS ---
+    function renderSuggestionsView() {
+      const items = Object.values(state.data.suggestions || {});
+      return `
+        <div class="mb-6">
+          <h1 class="text-2xl font-extrabold text-brand-black">الاقتراحات</h1>
+          <p class="text-slate-500 text-sm">شاركنا أي اقتراح لتطوير البوابة القانونية</p>
+        </div>
+        <form onsubmit="saveSuggestion(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6 flex flex-col sm:flex-row gap-3">
+          <input name="text" required placeholder="اكتب اقتراحك هنا..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-blue focus:outline-none" />
+          <button type="submit" class="bg-brand-blue hover:bg-brand-blueDark text-white font-bold px-6 py-2.5 rounded-xl">إرسال</button>
+        </form>
+        <div class="space-y-3">
+          ${items.length === 0 ? `<div class="text-center text-slate-400 font-bold py-8">لا توجد اقتراحات بعد.</div>` : items.map((s) => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-brand-black">${escapeHtml(s.text)}</div>
+                <div class="text-xs text-slate-400 font-semibold">${escapeHtml(s.author)} — ${escapeHtml(s.date)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function saveSuggestion(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = generateId('sug');
+      if (!state.data.suggestions) state.data.suggestions = {};
+      state.data.suggestions[id] = {
+        id,
+        text: fd.get('text').trim(),
+        author: state.role === 'lawyer' ? 'المحامي' : (getActiveClient()?.name || 'موكل'),
+        date: new Date().toLocaleDateString('ar-EG')
+      };
+      pushDataToCloud();
+      renderCurrentTab();
+    }
+
+    // --- ABOUT ---
+    function renderAboutView() {
+      return `
+        <div class="bg-brand-black text-white rounded-3xl p-8 sm:p-10 shadow-xl border-b-4 border-brand-yellow">
+          <h1 class="text-3xl font-extrabold mb-3">DO IT <span class="text-brand-yellow">EZ</span></h1>
+          <p class="text-slate-300 leading-relaxed max-w-2xl font-semibold">
+            بوابة قانونية متكاملة لإدارة ملفات القضايا والموكلين والجلسات والحسابات والمهمات لحظياً، بتصميم احترافي من تطوير 
+            <span class="text-brand-yellow font-extrabold">UNITE CODE STUDIO</span>.
+          </p>
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+            <div class="bg-white/10 rounded-2xl p-4"><i class="fa-solid fa-bolt text-brand-yellow ml-2"></i> مزامنة لحظية</div>
+            <div class="bg-white/10 rounded-2xl p-4"><i class="fa-solid fa-shield-halved text-brand-yellow ml-2"></i> تحكم بالخصوصية</div>
+            <div class="bg-white/10 rounded-2xl p-4"><i class="fa-solid fa-mobile-screen text-brand-yellow ml-2"></i> متوافق مع الموبايل والكمبيوتر</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9. Floating Chat
+    function toggleChat() {
+      const box = document.getElementById('chat-box');
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        renderChatMessages();
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages');
+      const title = document.getElementById('chat-header-title');
+      const client = getActiveClient();
+      if (!client) {
+        title.textContent = 'المحادثة المباشرة';
+        box.innerHTML = `<div class="text-center text-slate-400 text-xs py-10">اختر عميلاً أولاً</div>`;
+        return;
+      }
+      title.textContent = `محادثة: ${client.name}`;
+      const msgs = Object.values(client.chat || {});
+      if (msgs.length === 0) {
+        box.innerHTML = `<div class="text-center text-slate-400 text-xs py-10">لا توجد رسائل بعد. ابدأ المحادثة!</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map((m) => {
+        const isMe = m.sender === state.role;
+        return `
+          <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm ${isMe ? 'bg-brand-blue text-white rounded-br-sm' : 'bg-slate-200 text-brand-black rounded-bl-sm'}">
+              <div>${escapeHtml(m.text)}</div>
+              <div class="text-[10px] opacity-75 mt-1">${escapeHtml(m.time || '')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      const client = getActiveClient();
+      if (!text || !client) return;
+      if (!client.chat) client.chat = {};
+      const id = generateId('msg');
+      client.chat[id] = {
+        id,
+        sender: state.role,
+        text,
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      };
+      input.value = '';
+      pushDataToCloud();
+      renderChatMessages();
+    }
+
+    // Boot
+    loadLocalData();
+    syncFromFirebase();
+    updateConnectionBadge();
+  </script>
 </body>
 </html>
